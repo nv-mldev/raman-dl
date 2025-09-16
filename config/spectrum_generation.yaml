@@ -1,0 +1,287 @@
+# Raman Spectrum Generation Configuration
+# Configuration for synthetic dataset generation for Indian rock art pigment analysis
+
+# Global parameters
+global:
+  wavenumber_range: [200, 2000]  # cm^-1
+  resolution: 1.0  # cm^-1
+  random_seed: 42  # For reproducible results
+  output_directory: "data/synthetic"
+
+# Basic spectrum generation parameters
+spectrum_generation:
+  # Peak shape parameters
+  peak_shapes:
+    gaussian:
+      enabled: true
+      default_width_range: [8, 25]  # FWHM in cm^-1
+    
+    lorentzian:
+      enabled: true
+      default_width_range: [10, 30]  # FWHM in cm^-1
+    
+    voigt:
+      enabled: true
+      eta_range: [0.3, 0.7]  # Mixing parameter
+      default_width_range: [12, 28]  # FWHM in cm^-1
+  
+  # Baseline generation
+  baseline:
+    types:
+      polynomial:
+        enabled: true
+        degree_range: [1, 4]
+        amplitude_range: [50, 200]
+      
+      exponential:
+        enabled: true
+        decay_range: [0.5, 3.0]
+        amplitude_range: [80, 250]
+      
+      linear:
+        enabled: true
+        slope_range: [-0.8, 0.2]
+        amplitude_range: [40, 150]
+  
+  # Instrument effects
+  instrument:
+    resolution_broadening:
+      enabled: true
+      fwhm_range: [3.0, 6.0]  # cm^-1
+    
+    intensity_calibration:
+      enabled: true
+      scaling_factor_range: [0.8, 1.2]
+    
+    wavenumber_calibration:
+      enabled: true
+      shift_range: [-2.0, 2.0]  # cm^-1
+
+# Indian pigment specific parameters
+indian_pigments:
+  # Dataset generation settings
+  dataset_generation:
+    n_samples_per_pigment: 200
+    purity_range: [0.6, 1.0]
+    weathering_range: [0.0, 0.5]
+    substrate_contribution_range: [0.05, 0.25]
+    
+    # Environmental effects
+    temperature_effects:
+      enabled: true
+      temperature_range: [25, 45]  # Celsius
+      peak_shift_coefficient: 0.02  # cm^-1 per degree
+    
+    humidity_effects:
+      enabled: true
+      humidity_range: [20, 90]  # % RH
+      baseline_drift_coefficient: 0.005
+    
+    field_conditions:
+      dust_scattering:
+        enabled: true
+        intensity_range: [0.02, 0.1]  # Relative to spectrum intensity
+      
+      vibration_broadening:
+        enabled: true
+        broadening_factor_range: [1.0, 1.3]
+
+  # Specific pigment parameters
+  pigments:
+    red_ochre:
+      enabled: true
+      priority: high  # Generate more samples
+      chemical_variations:
+        hematite_purity: [0.7, 0.95]
+        magnetite_content: [0.0, 0.15]
+        quartz_impurity: [0.05, 0.2]
+      
+      peak_variabilities:
+        position_std: 2.0  # cm^-1
+        intensity_std: 0.15  # Relative
+        width_std: 0.2  # Relative
+    
+    yellow_ochre:
+      enabled: true
+      priority: high
+      chemical_variations:
+        goethite_purity: [0.6, 0.9]
+        hematite_transformation: [0.0, 0.2]
+        clay_content: [0.1, 0.3]
+      
+      hydration_effects:
+        enabled: true
+        oh_peak_intensity: [0.2, 0.6]
+        baseline_increase: [1.2, 2.0]
+    
+    white_clay:
+      enabled: true
+      priority: medium
+      chemical_variations:
+        kaolinite_purity: [0.8, 0.98]
+        quartz_content: [0.02, 0.15]
+        feldspar_content: [0.0, 0.05]
+      
+      weathering_sensitivity: 0.3  # Lower than ochres
+    
+    charcoal_black:
+      enabled: true
+      priority: medium
+      carbon_characteristics:
+        graphitization_degree: [0.1, 0.7]
+        organic_content: [0.3, 0.9]
+        ash_content: [0.05, 0.2]
+      
+      fluorescence:
+        enabled: true
+        intensity_range: [0.5, 2.0]  # Strong fluorescence background
+    
+    manganese_purple:
+      enabled: false  # Rare pigment, enable when needed
+      priority: low
+      chemical_variations:
+        pyrolusite_purity: [0.7, 0.9]
+        iron_contamination: [0.05, 0.2]
+
+# Mixed pigment parameters
+mixed_pigments:
+  generation:
+    n_samples: 1000
+    max_components: 3
+    min_components: 2
+    
+    # Mixing models
+    mixing_models:
+      linear:
+        enabled: true
+        weight: 0.6
+      
+      intimate:
+        enabled: true
+        weight: 0.3
+        particle_size_effect: true
+      
+      layered:
+        enabled: true
+        weight: 0.1
+        depth_weighting: true
+    
+    # Archaeological realism
+    realistic_combinations:
+      # Common combinations found in rock art
+      ochre_mixtures:
+        red_yellow: 0.4  # Probability of red-yellow ochre mixture
+        ochre_clay: 0.3  # Ochre with white clay binder
+        ochre_carbon: 0.2  # Ochre with carbon black
+      
+      # Avoid unrealistic combinations
+      forbidden_combinations:
+        - [charcoal_black, white_clay]  # Rarely mixed historically
+    
+    # Ratio distributions
+    mixing_ratios:
+      primary_component_min: 0.4  # Dominant component minimum
+      secondary_component_min: 0.1  # Minimum for secondary components
+      distribution_type: "dirichlet"  # More realistic than uniform
+      concentration_parameter: 2.0
+
+# Dataset organization
+dataset:
+  train_validation_split: 0.8  # 80% train, 20% validation
+  stratification: true  # Maintain class balance
+  
+  # Cross-validation
+  cross_validation:
+    enabled: true
+    n_folds: 5
+    
+  # Data augmentation (for future noise addition)
+  augmentation:
+    enabled: false  # Will be used when adding noise
+    
+  # Quality control
+  quality_control:
+    min_peak_intensity: 0.05  # Minimum relative peak intensity
+    max_baseline_slope: 2.0   # Maximum baseline slope
+    intensity_range_check: [0, 10000]  # Valid intensity range
+    
+    # Outlier detection
+    outlier_detection:
+      enabled: true
+      method: "isolation_forest"
+      contamination: 0.02  # 2% outliers expected
+
+# Output formats
+output:
+  formats:
+    hdf5:
+      enabled: true
+      compression: "gzip"
+      compression_level: 6
+    
+    csv:
+      enabled: false  # Large files, only for small datasets
+    
+    numpy:
+      enabled: true
+      save_individual_arrays: false
+    
+    json_metadata:
+      enabled: true
+      include_generation_params: true
+  
+  # File naming
+  naming_convention:
+    use_timestamp: true
+    include_parameters: true
+    prefix: "raman_dataset"
+
+# Validation and testing
+validation:
+  # Generate reference spectra for validation
+  reference_spectra:
+    enabled: true
+    use_literature_data: true
+    rruff_database: true
+    
+  # Spectroscopic validation
+  spectroscopic_checks:
+    peak_positions:
+      tolerance: 3.0  # cm^-1
+    
+    relative_intensities:
+      tolerance: 0.2  # 20% variation allowed
+    
+    baseline_quality:
+      max_negative_intensity: 0.01  # Allow small negative values
+    
+    chemical_consistency:
+      check_forbidden_peaks: true
+      validate_peak_ratios: true
+
+# Logging and monitoring
+logging:
+  level: "INFO"
+  file: "logs/spectrum_generation.log"
+  
+  progress:
+    show_progress_bars: true
+    update_frequency: 10  # Every 10 samples
+  
+  statistics:
+    save_generation_stats: true
+    plot_distributions: true
+    
+# Performance optimization  
+performance:
+  multiprocessing:
+    enabled: true
+    n_processes: 4  # Adjust based on system
+  
+  memory_optimization:
+    batch_size: 100  # Process in batches to save memory
+    cleanup_frequency: 50  # Clean up every N batches
+  
+  caching:
+    cache_peak_calculations: true
+    cache_baseline_calculations: true
